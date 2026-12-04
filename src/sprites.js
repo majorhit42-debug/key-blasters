@@ -62,6 +62,54 @@ const SHIP = [
   '....o...o....',
 ]
 
+// Easter-egg sprites: a Korok, a loaf of bread with a face, a spinning top.
+const SPRITES = {
+  korok: [
+    '.....GG.....',
+    '....GGGG....',
+    '...GGGGGG...',
+    '..GGkGGkGG..',
+    '..GGGGGGGG..',
+    '...GGkkGG...',
+    '....GGGG....',
+    '.....nn.....',
+    '...nnnnnn...',
+    '..n..nn..n..',
+    '.....nn.....',
+    '....n..n....',
+  ],
+  bread: [
+    '....nnnnnn....',
+    '..nnyyyyyynn..',
+    '.nyyoyyyyoyyn.',
+    'nyyyyyyyyyyyyn',
+    'noookooooookon',
+    'noooooooooooon',
+    'nooooRRRRoooon',
+    'noooooooooooon',
+    '.nnnnnnnnnnnn.',
+  ],
+  bey: [
+    '.....ww.....',
+    '...cccccc...',
+    '.cwcccccwcc.',
+    'cccbbbbbbccc',
+    '.cbbbyybbbc.',
+    '..bbbbbbbb..',
+    '....dddd....',
+    '.....dd.....',
+    '.....d......',
+  ],
+}
+
+// Ship skins unlocked by secret codes (see secrets.js).
+const SKINS = {
+  ladybug: { s: '#ff5555', w: '#ff5555', c: '#000000', r: '#000000', y: '#ffffff' },
+  catnoir: { s: '#000000', w: '#333333', c: '#55ff55', r: '#55ff55', y: '#55ff55', o: '#00aa00' },
+  bey: { s: '#5555ff', w: '#aaaaaa', c: '#ffffff', r: '#ff5555' },
+  cricket: { s: '#55ff55', w: '#ffffff', c: '#aa5500', r: '#ff8800' },
+}
+
 const cache = {}
 
 export function byteImg(scale = 4, talk = false) {
@@ -70,23 +118,39 @@ export function byteImg(scale = 4, talk = false) {
   return cache[key]
 }
 
-export function shipCanvas(color, scale = 4) {
-  return makeSprite(SHIP, scale, { s: color })
+export function spriteCanvas(name, scale = 4) {
+  return makeSprite(SPRITES[name], scale)
 }
 
-export function shipImg(color, scale = 4) {
-  const key = `ship${color}${scale}`
-  if (!cache[key]) cache[key] = shipCanvas(color, scale).toDataURL()
+export function spriteImg(name, scale = 4) {
+  const key = `${name}${scale}`
+  if (!cache[key]) cache[key] = spriteCanvas(name, scale).toDataURL()
   return cache[key]
 }
 
+export function shipCanvas(color, scale = 4, skin = null) {
+  return makeSprite(SHIP, scale, { s: color, ...SKINS[skin] })
+}
+
+export function shipImg(color, scale = 4, skin = null) {
+  const key = `ship${color}${scale}${skin}`
+  if (!cache[key]) cache[key] = shipCanvas(color, scale, skin).toDataURL()
+  return cache[key]
+}
+
+const METEOR_COLORS = {
+  rock: ['#aaaaaa', '#887766', '#555555'],
+  golden: ['#ffff55', '#ff8800', '#aa5500'],
+  hydra: ['#55ff55', '#00aa00', '#aa00aa'],
+}
+
 // A lumpy pixel meteor with craters. r is the radius in pixels (cells).
-export function meteorCanvas(r, scale = 4, golden = false) {
+export function meteorCanvas(r, scale = 4, kind = 'rock') {
   const n = r * 2 + 1
   const c = document.createElement('canvas')
   c.width = c.height = n * scale
   const x = c.getContext('2d')
-  const base = golden ? ['#ffff55', '#ff8800', '#aa5500'] : ['#aaaaaa', '#887766', '#555555']
+  const base = METEOR_COLORS[kind] || METEOR_COLORS.rock
   const bumps = Array.from({ length: 6 }, () => Math.random() * 0.8 - 0.4)
   const craters = Array.from({ length: Math.max(2, Math.floor(r / 2)) }, () => {
     const a = Math.random() * Math.PI * 2

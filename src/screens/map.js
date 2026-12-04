@@ -5,6 +5,7 @@ import { LESSONS, SECTORS } from '../lessons.js'
 import { isUnlocked, nextMission } from '../progress.js'
 import { FINGER_COLORS, keyInfo } from '../keyboard.js'
 import { playMusic, sfx } from '../audio.js'
+import { feedCode } from '../secrets.js'
 
 export function keyCaps(keys) {
   return [...keys].map((k) => `<span class="cap" style="--fc:${FINGER_COLORS[keyInfo(k).finger]}">${esc(k.toUpperCase())}</span>`).join('')
@@ -56,6 +57,7 @@ export default {
     })
   },
   key(e) {
+    if (feedCode(e) === 'left') return
     if (e.key === 'Escape') { sfx.back(); return go('menu') }
     this.menu.key(e)
   },

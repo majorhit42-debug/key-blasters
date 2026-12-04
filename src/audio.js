@@ -80,6 +80,38 @@ export const sfx = {
   levelUp() { [60, 64, 67, 72, 76, 79, 84].forEach((n, i) => tone(midi(n), 0.1, 'square', 0.16, i * 0.07)) },
   fanfare() { [[67, 0], [67, 0.12], [67, 0.24], [72, 0.36], [76, 0.6], [79, 0.84]].forEach(([n, t]) => tone(midi(n), 0.22, 'square', 0.18, t)) },
   fail() { [67, 63, 60, 55].forEach((n, i) => tone(midi(n), 0.2, 'triangle', 0.3, i * 0.18)) },
+  korok() { [84, 88, 91, 96].forEach((n, i) => tone(midi(n), 0.09, 'triangle', 0.3, i * 0.06)); tone(midi(103), 0.4, 'square', 0.06, 0.3) },
+  launch() {
+    ;[0, 0.45, 0.9].forEach((t) => tone(880, 0.12, 'square', 0.2, t))
+    tone(1760, 0.5, 'square', 0.2, 1.35, 220)
+    noise(0.6, 0.3, 1.35)
+  },
+}
+
+// Fluorescent-light buzz for the Backrooms.
+let hum = null
+export function startHum() {
+  const c = ac()
+  if (!c || hum) return
+  const f = c.createBiquadFilter()
+  f.type = 'lowpass'
+  f.frequency.value = 500
+  const g = c.createGain()
+  g.gain.value = 0.06
+  f.connect(g)
+  g.connect(master)
+  hum = [60, 120].map((hz, i) => {
+    const o = c.createOscillator()
+    o.type = i ? 'square' : 'sawtooth'
+    o.frequency.value = hz
+    o.connect(f)
+    o.start()
+    return o
+  })
+}
+export function stopHum() {
+  hum?.forEach((o) => o.stop())
+  hum = null
 }
 
 // ─── MUSIC ────────────────────────────────────────────────────────────────────

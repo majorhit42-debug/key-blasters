@@ -35,6 +35,10 @@ spaceman meteor meteors starship rocketship launch blaster blasters cadet cadets
 engine fuel signal radar shield shields cosmic nebula jupiter saturn mars venus mercury neptune pluto
 crystal diamond emerald adventure discovery invention experiment science scientist detective mystery
 favorite incredible fantastic amazing awesome brilliant excellent perfect practice keyboard faster
+zeus hera athena apollo hermes poseidon hades ares artemis olympus hydra medusa pegasus titan cyclops minotaur
+hercules perseus korok seed link zelda hyrule paraglider shrine stamina ladybug miraculous kwami tikki plagg
+paris akuma bread barber haircut bagel muffin croissant baguette cricket tilly remy gramma farm beyblade launcher
+xtreme burst stadium backrooms noclip almond hum
 `
 
 export const WORDS = [...new Set(RAW.split(/\s+/).filter(Boolean))]
@@ -71,6 +75,14 @@ export const KID_SENTENCES = [
   'A green turtle swam to shore.',
   'Six zebras ran past the zoo.',
   'Jack and Max fixed the van.',
+  'Cricket and Tilly Green moved to the Big City.',
+  'Ladybug and Cat Noir keep Paris safe.',
+  'Three, two, one, let it rip!',
+  'Link found a Korok hiding under a rock.',
+  'Zeus throws lightning from Mount Olympus.',
+  'Hermes has wings on his sandals.',
+  'Bread gave the cake a fancy new haircut.',
+  'Do not noclip into the Backrooms!',
 ]
 
 // Longer, with more punctuation, for aces.
@@ -101,4 +113,12 @@ export const ACE_SENTENCES = [
   'Captain, the shields are holding, but the meteors keep coming!',
   'Saturn has rings made mostly of ice, rock, and dust.',
   'Small daily improvements lead to stunning long-term results.',
+  'Hercules fought the Hydra, which grew two heads for every one he cut off.',
+  'Perseus used a shiny shield so he never had to look straight at Medusa.',
+  'In Beyblade X, an Xtreme Finish is worth three points.',
+  'Link glided across Hyrule on his paraglider, hunting for Korok seeds.',
+  "Marinette and Adrien never guess each other's secret identities.",
+  'Gramma Alice has no patience for nonsense, but she loves her family.',
+  'In Level 0 of the Backrooms, the fluorescent lights never stop humming.',
+  'Bread runs the most stylish barbershop in town, and his customers are pastries.',
 ]

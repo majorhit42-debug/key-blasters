@@ -45,4 +45,7 @@ addEventListener('keydown', (e) => {
   current()?.key?.(e)
 })
 
+// Lets browser tests reach the current screen in dev builds.
+if (import.meta.env.DEV) window.__screen = current
+
 document.fonts.load('16px "Press Start 2P"').finally(() => go('title'))

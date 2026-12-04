@@ -34,6 +34,24 @@ Todd's project for the kids (not one of Axel's games).
 - **Warp Speed Test** (`screens/speed.js`): 30, 60 or 120 seconds of sentences, with backspace allowed. Net WPM = correct characters ÷ 5 ÷ minutes. The starfield speeds up with your WPM.
 - **Pilot Record** (`screens/record.js`): rank, best scores, a speed-test history chart, and **tricky keys**. Every keystroke is tallied per key in `p.keyStats`, and "Practice tricky keys" builds a custom drill from the worst ones.
 
+## Easter eggs (`src/secrets.js`)
+
+Nods to what the kids love: Beyblade X, Big City Greens, the Backrooms, Miraculous, Bread Barbershop, Breath of the Wild and Greek mythology.
+
+- **Korok seeds** (BotW): 12 hidden per pilot in `p.koroks`, found with `findKorok(id)`. Each one shows a "YAHAHA! YOU FOUND ME!" pop-up (`celebrate()`, rendered in `#fx`). Pilot Record has a KOROK HINTS screen with a riddle for each.
+  - `konami` (code on menu), `antenna` (click BYTE on the menu), `leaf` (blast the falling Korok in Meteor Storm), `streak` (100 keys in a row), `perfect` (100% on a mission), `backrooms` (clear Level 0), `hydra` (beat the Hydra), `bread` (blast a bread meteor), `bey` / `miraculous` / `greens` (secret codes), `hermes` (25+ WPM speed test).
+- **Secret codes**, typed on the menu, map or record screens (`feedCode()`). Typing a skin code again removes the skin (`p.skin`, colors in `SKINS` in `sprites.js`):
+  - `letitrip`: 3-2-1 countdown, the logo spins, and the ship becomes a spinning top in Meteor Storm.
+  - `spotson` / `clawsout`: Ladybug / Cat Noir ship. NOVA becomes "LUCKY CHARM!" / "CATACLYSM!".
+  - `cricket`: Big City Greens farm-green ship.
+  - `noclip` (on the map): secret **Level 0** lesson with yellow wallpaper, flickering lights and a fluorescent hum (`startHum()`).
+  - Konami code (↑↑↓↓←→←→BA).
+- **Meteor Storm:** bread-loaf meteors ("FRESH CUT!"), zig-zagging Beyblade meteors ("XTREME FINISH!", 2× points), a Korok leaf, and Greek-god wave banners.
+  - Every 5th wave: **THE HYDRA RISES!** A big green and purple meteor that splits into two heads.
+  - Themed meteors only appear when their words use letters the cadet has learned (`fits()`).
+- Themed words (zeus, korok, ladybug, bread, cricket...) are in `WORDS`. Themed sentences are in the speed tests and the FULL ALPHABET mission.
+- `window.__screen` exposes the current screen in dev builds only, for browser tests.
+
 ## Players
 
 - **Cadet:** missions unlock one at a time, and the arcade uses only learned letters.

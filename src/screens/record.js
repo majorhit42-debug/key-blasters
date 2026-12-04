@@ -1,11 +1,12 @@
 import { go } from '../router.js'
 import { esc, makeMenu } from '../ui.js'
-import { shipImg } from '../sprites.js'
+import { shipImg, spriteImg } from '../sprites.js'
 import { store } from '../store.js'
 import { LESSONS } from '../lessons.js'
 import { rankOf, totalStars, weakKeys, RANKS } from '../progress.js'
 import { keyCaps } from './map.js'
 import { playMusic, sfx } from '../audio.js'
+import { feedCode, korokCount, KOROKS } from '../secrets.js'
 
 export default {
   enter(root) {
@@ -22,11 +23,12 @@ export default {
       <h1 class="hdr">PILOT RECORD</h1>
       <div class="rec-grid">
         <div class="panel rec-rank">
-          <img src="${shipImg(p.color, 6)}" alt="">
+          <img src="${shipImg(p.color, 6, p.skin)}" alt="">
           <div class="rec-name">${esc(p.name)}</div>
           <div class="rec-rankname">${rank.name}</div>
           <div class="rec-meter"><div style="width:${pct}%"></div></div>
           <div class="rec-small">${rank.next ? `${rank.next.wpm} WPM FOR ${rank.next.name}` : 'MAX RANK!'}</div>
+          <div class="rec-korok"><img src="${spriteImg('korok', 3)}" alt=""><span>KOROK SEEDS <b>${korokCount(p)}/${KOROKS.length}</b></span></div>
         </div>
         <div class="panel rec-stats">
           <div><span>TOP SPEED</span><b>${rank.wpm} WPM</b></div>
@@ -47,13 +49,40 @@ export default {
             : '<div class="rec-small">NO TRICKY KEYS YET. KEEP TYPING!</div>'}
         </div>
       </div>
-      <div class="rec-menu"></div>`
+      <div class="rec-menu"></div>
+      <div class="overlay hidden"></div>`
+    this.root = root
+    this.hints = false
     this.menu = makeMenu(root.querySelector('.rec-menu'), [
       { label: 'PRACTICE TRICKY KEYS', disabled: !weak.length, act: () => go('lesson', { practice: weak.map((w) => w.k) }) },
+      { label: 'KOROK HINTS', act: () => this.showHints(p) },
       { label: 'BACK TO MENU', act: () => go('menu') },
     ], { onSelect: (it) => it.act(), initial: weak.length ? 0 : 1 })
   },
+  showHints(p) {
+    this.hints = true
+    const found = p.koroks || []
+    const ov = this.root.querySelector('.overlay')
+    ov.innerHTML = `
+      <div class="panel hints">
+        <h2><img src="${spriteImg('korok', 3)}" alt=""> KOROK SEEDS ${found.length}/${KOROKS.length}</h2>
+        ${KOROKS.map((k, i) => `<div class="hint-row${found.includes(k.id) ? ' found' : ''}"><b>${found.includes(k.id) ? 'FOUND' : String(i + 1).padStart(2, '0')}</b><span>${k.hint}</span></div>`).join('')}
+        <div class="hint-close blink">PRESS ESC TO CLOSE</div>
+      </div>`
+    ov.classList.remove('hidden')
+  },
   key(e) {
+    if (this.hints) {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        this.hints = false
+        this.root.querySelector('.overlay').classList.add('hidden')
+        sfx.back()
+      }
+      return
+    }
+    const code = feedCode(e)
+    if (code === 'left') return
+    if (code === 'refresh') return go('record')
     if (e.key === 'Escape') { sfx.back(); return go('menu') }
     this.menu.key(e)
   },

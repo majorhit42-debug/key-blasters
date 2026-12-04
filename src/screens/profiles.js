@@ -17,7 +17,7 @@ export default {
       <div class="overlay hidden"></div>`
     const items = store.profiles.map((p) => ({
       p,
-      html: `<img src="${shipImg(p.color, 5)}" alt=""><div class="pc-name">${esc(p.name)}</div>
+      html: `<img src="${shipImg(p.color, 5, p.skin)}" alt=""><div class="pc-name">${esc(p.name)}</div>
              <div class="pc-rank">${rankOf(p).name}</div><div class="pc-type">${p.type === 'ace' ? 'ACE' : 'CADET'}</div>`,
     }))
     items.push({ html: '<div class="pc-plus">+</div><div class="pc-name">NEW PILOT</div>' })

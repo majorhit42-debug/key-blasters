@@ -5,6 +5,7 @@ import { KID_SENTENCES, ACE_SENTENCES } from '../words.js'
 import { rankOf } from '../progress.js'
 import { setWarp } from '../stars.js'
 import { sfx, stopMusic } from '../audio.js'
+import { findKorok } from '../secrets.js'
 
 const DURATIONS = [30, 60, 120]
 const LINE = 34
@@ -193,6 +194,7 @@ export default {
       : acc < 90
         ? 'Lots of mistakes slow you down. Try a little slower and more accurate!'
         : pb ? 'Your fastest run ever. Warp drive engaged!' : 'Good run! Every test makes you faster.')
+    if (wpm >= 25) setTimeout(() => findKorok('hermes'), 1500)
     if (promoted || pb) sfx.fanfare()
     else sfx.levelUp()
     this.menu = makeMenu(ov.querySelector('.res-menu'), [
