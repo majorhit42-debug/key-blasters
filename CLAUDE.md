@@ -1,0 +1,74 @@
+# Key Blasters: CLAUDE.md
+
+## Project Overview
+
+**Key Blasters** is a retro typing-teaching game in the spirit of *Mario Teaches Typing* and *Math Blasters*. It teaches kids to touch-type from scratch and helps adults build speed. It's set in a space academy run by **BYTE**, a pixel robot who gives tips in speech bubbles.
+
+Todd's project for the kids (not one of Axel's games).
+
+**Live URL:** https://key-blasters.vercel.app
+**Repository:** https://github.com/majorhit42-debug/key-blasters
+**Listed on:** the USNC-Infinity project hub (https://usnc-infinity.vercel.app, repo `~/USNC-Infinity`) under COMBAT SIMULATIONS. The entry is in `PROJECTS` in that repo's `src/App.jsx`. If the game's URL or name changes, update it there too.
+
+## Tech Stack
+
+- **Plain JavaScript + Vite** (no framework). The menus are DOM; Meteor Storm is a `<canvas>`.
+- **Look:** DOS-era VGA. 16-color palette, `Press Start 2P` font (self-hosted via `@fontsource`), CRT scanline overlay, pixel sprites drawn from text grids in `src/sprites.js`.
+- **Sound:** all synthesized with WebAudio in `src/audio.js` (no sound files). A tiny step sequencer plays the title and arcade music.
+- **Saves:** `localStorage` key `keyblasters.v1`, per browser. There are no accounts.
+- **Hosting:** Vercel builds with `npm run build` and serves `dist/`. Connected to GitHub, so every push to `main` redeploys.
+- The game is drawn at a fixed 960×600 and scaled to fit the window (`fit()` in `main.js`).
+
+## Game modes
+
+- **Star Academy** (`screens/map.js`, `screens/lesson.js`): 20 missions in 4 sectors (home row, top row, bottom row, pro skills), defined in `LESSONS` in `src/lessons.js`.
+  - Each mission adds keys. Drills come first (`fff jjj fjf`), then real words built only from the letters learned so far (`wordsFrom()` filters `WORDS`).
+  - **Stop-on-error:** the cursor won't move until the right key is pressed. Fixed mistakes turn orange.
+  - On-screen keyboard colored by finger, the target key pulses, and the helper hands light up the finger to use.
+  - **Stars:** pass at 90%+ accuracy (1★), 94%+ (2★), and 97%+ plus speed (12 WPM cadet, 30 WPM ace) for 3★. See `starsFor()` in `progress.js`.
+- **Meteor Storm** (`screens/arcade.js`): words fall on a space station, and typing a word blasts it. The first letter locks onto the lowest matching meteor, and no two meteors on screen share a first letter.
+  - Cadets start on single letters they've learned, then short words.
+  - Aces get longer words every wave.
+  - Golden meteors set off a NOVA that clears the screen.
+  - +1 shield every 3 waves.
+- **Warp Speed Test** (`screens/speed.js`): 30, 60 or 120 seconds of sentences, with backspace allowed. Net WPM = correct characters ÷ 5 ÷ minutes. The starfield speeds up with your WPM.
+- **Pilot Record** (`screens/record.js`): rank, best scores, a speed-test history chart, and **tricky keys**. Every keystroke is tallied per key in `p.keyStats`, and "Practice tricky keys" builds a custom drill from the worst ones.
+
+## Players
+
+- **Cadet:** missions unlock one at a time, and the arcade uses only learned letters.
+- **Ace:** every mission is open, and the meteors are faster.
+- **Ranks** come from the best Warp Speed Test WPM only: CADET 0, ENSIGN 10, LIEUTENANT 20, COMMANDER 30, CAPTAIN 40, ADMIRAL 55, STAR LEGEND 75. Lesson WPM is left out because drills like "fff jjj" inflate it.
+
+## File Structure
+
+```
+key-blasters/
+├── index.html            # #stage (960x600) holds the starfield canvas, #screen, CRT overlay
+├── src/
+│   ├── main.js           # Boot, scaling, global keydown → current screen
+│   ├── router.js         # go(name, params); screens are { enter, key, exit }
+│   ├── ui.js             # el(), makeMenu() (keyboard + mouse menus/grids), byteBox() speech bubbles
+│   ├── audio.js          # sfx.*, playMusic(), stopMusic(), mute
+│   ├── sprites.js        # BYTE, ship, meteor pixel art
+│   ├── stars.js          # Background starfield, setWarp()
+│   ├── keyboard.js       # Finger map, on-screen keyboard, helper hands
+│   ├── lessons.js        # LESSONS, drill/word generators, wrap()
+│   ├── words.js          # WORDS bank + kid/ace sentences
+│   ├── progress.js       # Ranks, unlocks, stars, weak keys
+│   ├── store.js          # Profiles in localStorage
+│   └── screens/          # title, profiles, newpilot, menu, map, lesson, arcade, speed, record
+```
+
+## Conventions
+
+- Keep the retro look: palette colors from `:root` in `style.css`, pixel font sizes in multiples of 8 where possible, `steps()` animations (no smooth tweens).
+- Everything must be playable by keyboard alone (arrows + Enter + Esc). Mouse clicks are a bonus.
+- Words in `WORDS` must be kid-friendly. The early lessons depend on there being words made only from home-row letters.
+- Browser keys that scroll or quick-find (`'`, `/`, space, Backspace) are blocked in `main.js`, so typing never triggers browser shortcuts.
+
+## Ideas for later
+
+- More arcade themes (dinosaurs, ocean, castle) picked to match the kids' interests.
+- Boss meteors with whole sentences.
+- A two-player split-keyboard race.
