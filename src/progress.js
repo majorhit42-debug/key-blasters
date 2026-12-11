@@ -10,7 +10,20 @@ export const RANKS = [
   { wpm: 75, name: 'STAR LEGEND' },
 ]
 
-export const SHIP_COLORS = ['#55ffff', '#ff55ff', '#55ff55', '#ffff55', '#ff5555', '#5555ff']
+export const SHIP_COLORS = [
+  '#55ffff', '#ff55ff', '#55ff55', '#ffff55', '#ff5555',
+  '#5555ff', '#ff8800', '#ffffff', '#00aaaa', '#aa55ff',
+]
+
+// XP for everything a pilot does. It drives the leaderboard.
+export const XP = {
+  lesson: (stars) => (stars ? 10 + 5 * stars : 2),
+  practice: 5,
+  speed: (wpm) => Math.max(1, wpm),
+  arcade: (score) => 5 + Math.floor(score / 100),
+  chapter: (first) => (first ? 40 : 10),
+  korok: 25,
+}
 
 // Rank comes from the Warp Speed Test only; lesson drills like "fff jjj" run fast and would inflate it.
 export function bestWpm(p) {

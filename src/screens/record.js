@@ -3,13 +3,13 @@ import { esc, makeMenu } from '../ui.js'
 import { shipImg, spriteImg } from '../sprites.js'
 import { store } from '../store.js'
 import { LESSONS } from '../lessons.js'
-import { rankOf, totalStars, weakKeys, RANKS } from '../progress.js'
+import { rankOf, totalStars, weakKeys, RANKS, SHIP_COLORS } from '../progress.js'
 import { keyCaps } from './map.js'
 import { playMusic, sfx } from '../audio.js'
 import { feedCode, korokCount, KOROKS } from '../secrets.js'
 
 export default {
-  enter(root) {
+  enter(root, { initial } = {}) {
     const p = store.current()
     if (!p) return go('profiles')
     playMusic('title')
@@ -53,11 +53,36 @@ export default {
       <div class="overlay hidden"></div>`
     this.root = root
     this.hints = false
+    this.picker = null
     this.menu = makeMenu(root.querySelector('.rec-menu'), [
       { label: 'PRACTICE TRICKY KEYS', disabled: !weak.length, act: () => go('lesson', { practice: weak.map((w) => w.k) }) },
+      { label: 'SHIP COLOR', act: () => this.showColors(p) },
       { label: 'KOROK HINTS', act: () => this.showHints(p) },
-      { label: 'BACK TO MENU', act: () => go('menu') },
-    ], { onSelect: (it) => it.act(), initial: weak.length ? 0 : 1 })
+      { label: 'MENU', act: () => go('menu') },
+    ], { onSelect: (it) => it.act(), initial: initial ?? (weak.length ? 0 : 1) })
+  },
+  showColors(p) {
+    const ov = this.root.querySelector('.overlay')
+    ov.innerHTML = `
+      <div class="panel recolor">
+        <h2>PICK A NEW COLOR</h2>
+        <div class="np-ships"></div>
+        ${p.skin ? '<div class="recolor-note">THIS TAKES OFF YOUR SECRET SKIN</div>' : ''}
+        <div class="hint-close">ENTER TO PAINT &nbsp;&middot;&nbsp; ESC TO CANCEL</div>
+      </div>`
+    ov.classList.remove('hidden')
+    this.picker = makeMenu(ov.querySelector('.np-ships'), SHIP_COLORS.map((c) => ({
+      c, html: `<img src="${shipImg(c, 5)}" alt="">`,
+    })), {
+      cols: 5,
+      cls: 'ship-pick',
+      initial: Math.max(0, SHIP_COLORS.indexOf(p.color)),
+      onSelect: (it) => {
+        store.setColor(p, it.c)
+        sfx.levelUp()
+        go('record', { initial: 1 })
+      },
+    })
   },
   showHints(p) {
     this.hints = true
@@ -72,6 +97,14 @@ export default {
     ov.classList.remove('hidden')
   },
   key(e) {
+    if (this.picker) {
+      if (e.key === 'Escape') {
+        this.picker = null
+        this.root.querySelector('.overlay').classList.add('hidden')
+        sfx.back()
+      } else this.picker.key(e)
+      return
+    }
     if (this.hints) {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         this.hints = false

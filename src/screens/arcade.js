@@ -2,7 +2,7 @@ import { go } from '../router.js'
 import { makeMenu } from '../ui.js'
 import { store } from '../store.js'
 import { WORDS } from '../words.js'
-import { knownKeys } from '../progress.js'
+import { knownKeys, XP } from '../progress.js'
 import { shipCanvas, meteorCanvas, spriteCanvas } from '../sprites.js'
 import { findKorok } from '../secrets.js'
 import { sfx, playMusic, stopMusic } from '../audio.js'
@@ -342,7 +342,7 @@ export default {
     const newHigh = this.score > (p.arcadeHigh || 0)
     if (newHigh) p.arcadeHigh = this.score
     p.arcadeWave = Math.max(p.arcadeWave || 0, this.wave)
-    store.save()
+    const xp = this.score ? store.earn(p, 'arcade', XP.arcade(this.score), { wpm }) : (store.save(), 0)
     const ov = this.root.querySelector('.overlay')
     ov.classList.remove('hidden')
     ov.innerHTML = `
@@ -355,6 +355,7 @@ export default {
           <div><span>SPEED</span><b>${wpm} WPM</b></div>
           <div><span>ACCURACY</span><b>${acc}%</b></div>
         </div>
+        ${xp ? `<div class="res-xp">+${xp} XP</div>` : ''}
         <div class="res-note">BEST COMBO: ${this.bestCombo} &nbsp;&middot;&nbsp; HIGH SCORE: ${p.arcadeHigh}</div>
         <div class="res-menu"></div>
       </div>`

@@ -42,13 +42,13 @@ export default {
 
   stepColor() {
     this.step = 'color'
-    this.byte.say('Last thing. Pick the color of your starship!')
+    this.byte.say('Last thing. Pick the color of your starship! You can change it later in your Pilot Record.')
     const b = this.body()
     b.innerHTML = '<div class="np-label">PICK YOUR SHIP:</div><div class="np-ships"></div><div class="hint">ARROWS TO CHOOSE &nbsp;&middot;&nbsp; ENTER TO LAUNCH</div>'
     this.menu = makeMenu(b.querySelector('.np-ships'), SHIP_COLORS.map((c, i) => ({
-      i, html: `<img src="${shipImg(c, 6)}" alt="">`,
+      i, html: `<img src="${shipImg(c, 5)}" alt="">`,
     })), {
-      cols: SHIP_COLORS.length,
+      cols: 5,
       cls: 'ship-pick',
       onSelect: (it) => {
         store.create({ name: this.name, type: this.type, color: SHIP_COLORS[it.i] })

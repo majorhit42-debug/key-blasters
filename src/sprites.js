@@ -4,7 +4,7 @@ const PAL = {
   w: '#ffffff', g: '#aaaaaa', d: '#555555', k: '#000000',
   c: '#55ffff', C: '#00aaaa', b: '#5555ff', B: '#0000aa',
   y: '#ffff55', o: '#ff8800', r: '#ff5555', R: '#aa0000',
-  m: '#ff55ff', G: '#55ff55', n: '#aa5500',
+  m: '#ff55ff', G: '#55ff55', n: '#aa5500', p: '#ffcc99',
 }
 
 export function makeSprite(rows, scale = 4, overrides = {}) {
@@ -100,6 +100,37 @@ const SPRITES = {
     '.....dd.....',
     '.....d......',
   ],
+}
+
+// Story Mode faces. GLITCH is BYTE's corrupted copy, so he is drawn from BYTE.
+const HERMES = [
+  '....yyyyyy....',
+  'w..yyyyyyyy..w',
+  'ww.yyyyyyyy.ww',
+  '.wwyyyyyyyyww.',
+  '..wnnnnnnnnw..',
+  '...nppppppn...',
+  '...pkppppkp...',
+  '...pppppppp...',
+  '...ppprrppp...',
+  '....pppppp....',
+  '.....pppp.....',
+  '...cccccccc...',
+  '..cccccccccc..',
+  '..cc.cccc.cc..',
+]
+const GLITCH_COLORS = { w: '#ff55ff', g: '#555555', c: '#ff5555', y: '#ff5555', b: '#aa0000', r: '#ffff55', d: '#333333' }
+
+export function faceImg(who, scale = 6) {
+  const key = `face${who}${scale}`
+  if (!cache[key]) {
+    const c = who === 'glitch' ? makeSprite(BYTE, scale, GLITCH_COLORS)
+      : who === 'hermes' ? makeSprite(HERMES, scale)
+      : who === 'byte' ? makeSprite(BYTE, scale)
+      : spriteCanvas(who, scale)
+    cache[key] = c.toDataURL()
+  }
+  return cache[key]
 }
 
 // Ship skins unlocked by secret codes (see secrets.js).

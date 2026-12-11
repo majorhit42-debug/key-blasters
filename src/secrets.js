@@ -4,6 +4,7 @@ import { store } from './store.js'
 import { sfx } from './audio.js'
 import { spriteImg } from './sprites.js'
 import { go } from './router.js'
+import { XP } from './progress.js'
 
 // Breath of the Wild-style hidden seeds. Hints show in Pilot Record.
 export const KOROKS = [
@@ -53,7 +54,7 @@ export function findKorok(id) {
   p.koroks = p.koroks || []
   if (p.koroks.includes(id)) return false
   p.koroks.push(id)
-  store.save()
+  store.earn(p, 'korok', XP.korok)
   celebrate('YAHAHA!', `YOU FOUND ME! KOROK SEED ${p.koroks.length}/${KOROKS.length}`, { img: spriteImg('korok', 6), sound: sfx.korok })
   return true
 }

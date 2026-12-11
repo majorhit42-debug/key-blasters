@@ -3,7 +3,7 @@ import { el, esc, makeMenu, byteBox, starsHtml } from '../ui.js'
 import { store } from '../store.js'
 import { LESSONS, ALL_KEYS, lessonKeys, buildLesson, buildPractice, wrap } from '../lessons.js'
 import { createKeyboard, createHands, fingerText, FINGER_COLORS } from '../keyboard.js'
-import { knownKeys, starsFor, isUnlocked } from '../progress.js'
+import { knownKeys, starsFor, isUnlocked, XP } from '../progress.js'
 import { keyCaps } from './map.js'
 import { sfx, stopMusic, startHum, stopHum } from '../audio.js'
 import { findKorok } from '../secrets.js'
@@ -217,7 +217,8 @@ export default {
       }
       unlocked = nextWasLocked && isUnlocked(p, this.index + 1)
     }
-    store.save()
+    const xp = store.earn(p, this.secret ? 'secret' : this.practice ? 'practice' : 'lesson',
+      this.secret ? (stars ? 20 : 2) : this.practice ? XP.practice : XP.lesson(stars), { wpm })
 
     const tricky = Object.entries(this.errorKeys).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k)
     const passed = stars > 0
@@ -233,6 +234,7 @@ export default {
           <div><span>ACCURACY</span><b class="${acc >= 90 ? '' : 'red'}">${acc}%</b></div>
         </div>
         ${unlocked ? '<div class="res-unlock blink">NEW MISSION UNLOCKED!</div>' : ''}
+        <div class="res-xp">+${xp} XP</div>
         ${tricky.length ? `<div class="res-tricky">TRICKY KEYS: ${keyCaps(tricky.map((k) => (k === ' ' ? '_' : k)).join(''))}</div>` : ''}
         <div class="res-byte"></div>
         <div class="res-menu"></div>

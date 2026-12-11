@@ -16,6 +16,7 @@ Todd's project for the kids (not one of Axel's games).
 - **Look:** DOS-era VGA. 16-color palette, `Press Start 2P` font (self-hosted via `@fontsource`), CRT scanline overlay, pixel sprites drawn from text grids in `src/sprites.js`.
 - **Sound:** all synthesized with WebAudio in `src/audio.js` (no sound files). A tiny step sequencer plays the title and arcade music.
 - **Saves:** `localStorage` key `keyblasters.v1`, per browser. There are no accounts.
+- **Online leaderboard:** `api/board.js` (a Vercel Function) stores each pilot as a private Vercel Blob at `crews/<crew>/<pilotId>.json` in the `key-blasters-board` store (`BLOB_READ_WRITE_TOKEN` env var). One file per pilot, so devices never overwrite each other. `src/board.js` uploads the current pilot after saves, throttled to once per 45s (Blob Hobby plan has a monthly operation limit), and flushes on page hide. The crew code lives in `localStorage` key `keyblasters.crew`. The leaderboard merges pilots with the same name in a crew, since one kid may play on several computers. `vite dev` does not serve `/api`; use `vercel dev` or mock the route.
 - **Hosting:** Vercel builds with `npm run build` and serves `dist/`. Connected to GitHub, so every push to `main` redeploys.
 - The game is drawn at a fixed 960×600 and scaled to fit the window (`fit()` in `main.js`).
 
@@ -32,7 +33,10 @@ Todd's project for the kids (not one of Axel's games).
   - Golden meteors set off a NOVA that clears the screen.
   - +1 shield every 3 waves.
 - **Warp Speed Test** (`screens/speed.js`): 30, 60 or 120 seconds of sentences, with backspace allowed. Net WPM = correct characters ÷ 5 ÷ minutes. The starfield speeds up with your WPM.
-- **Pilot Record** (`screens/record.js`): rank, best scores, a speed-test history chart, and **tricky keys**. Every keystroke is tallied per key in `p.keyStats`, and "Practice tricky keys" builds a custom drill from the worst ones.
+- **Story Mode** (`screens/story.js`, chapters in `src/story.js`): "The Great Key Heist". GLITCH, BYTE's corrupted twin, stole every letter in the galaxy. 6 chapters (Academy, Home Row Highway, Bakery Moon with Chef Crumb, the Yellow Halls with a Korok, Olympus Station racing Hermes, and the GLITCH Fortress boss with an HP bar). Beats are talk or timed stop-on-error typing. Run out of time and you retry that beat with 40% more time. Chapters unlock in order (`p.story.done`). Faces come from `faceImg()` in `sprites.js`.
+- **Leaderboard** (`screens/board.js`): crew ranked by XP, with an SVG chart of XP over time (XP RACE) or speed-test WPM over time (TOP SPEED), lines in each pilot's ship color.
+- **XP:** everything earns XP through `store.earn()`, which appends to `p.log` (the chart points). Amounts are in `XP` in `progress.js`. Old saves are migrated in `store.js`.
+- **Pilot Record** (`screens/record.js`): rank, best scores, a speed-test history chart, **SHIP COLOR** (repaint your ship; this removes a secret skin), and **tricky keys**. Every keystroke is tallied per key in `p.keyStats`, and "Practice tricky keys" builds a custom drill from the worst ones.
 
 ## Easter eggs (`src/secrets.js`)
 
@@ -75,7 +79,10 @@ key-blasters/
 │   ├── words.js          # WORDS bank + kid/ace sentences
 │   ├── progress.js       # Ranks, unlocks, stars, weak keys
 │   ├── store.js          # Profiles in localStorage
-│   └── screens/          # title, profiles, newpilot, menu, map, lesson, arcade, speed, record
+│   ├── story.js          # Story Mode chapters and cast
+│   ├── board.js          # Leaderboard sync (crew code, uploads, merge by name)
+│   └── screens/          # title, profiles, newpilot, menu, map, lesson, story, arcade, speed, board, record
+├── api/board.js          # Leaderboard API (GET ?crew=, POST pilot) on Vercel Blob
 ```
 
 ## Conventions

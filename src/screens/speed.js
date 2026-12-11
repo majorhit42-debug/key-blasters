@@ -2,7 +2,7 @@ import { go } from '../router.js'
 import { esc, makeMenu, byteBox } from '../ui.js'
 import { store } from '../store.js'
 import { KID_SENTENCES, ACE_SENTENCES } from '../words.js'
-import { rankOf } from '../progress.js'
+import { rankOf, XP } from '../progress.js'
 import { setWarp } from '../stars.js'
 import { sfx, stopMusic } from '../audio.js'
 import { findKorok } from '../secrets.js'
@@ -171,7 +171,7 @@ export default {
     if (pb) p.speedBest = wpm
     p.speedDur = this.dur
     p.speedHistory = [...(p.speedHistory || []), { wpm, acc, dur: this.dur, at: Date.now() }].slice(-20)
-    store.save()
+    const xp = store.earn(p, 'speed', XP.speed(wpm), { wpm })
     const rank = rankOf(p)
     const promoted = rank.index > oldRank.index
     const ov = this.$('.overlay')
@@ -184,6 +184,7 @@ export default {
           <div><span>ACCURACY</span><b>${acc}%</b></div>
           <div><span>RANK</span><b>${rank.name}</b></div>
         </div>
+        <div class="res-xp">+${xp} XP</div>
         <div class="res-note">${rank.next ? `${rank.next.wpm} WPM TO REACH ${rank.next.name}` : 'THE HIGHEST RANK IN THE GALAXY!'}</div>
         <div class="res-byte"></div>
         <div class="res-menu"></div>

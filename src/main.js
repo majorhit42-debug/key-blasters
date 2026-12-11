@@ -13,8 +13,11 @@ import lesson from './screens/lesson.js'
 import arcade from './screens/arcade.js'
 import speed from './screens/speed.js'
 import record from './screens/record.js'
+import story from './screens/story.js'
+import leaderboard from './screens/board.js'
+import './board.js'
 
-register({ title, profiles, newpilot, menu, map, lesson, arcade, speed, record })
+register({ title, profiles, newpilot, menu, map, lesson, arcade, speed, record, story, leaderboard })
 
 // The game is drawn at 960x600 and scaled to fit the window.
 function fit() {

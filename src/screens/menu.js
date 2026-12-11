@@ -6,6 +6,7 @@ import { LESSONS } from '../lessons.js'
 import { rankOf, nextMission, totalStars } from '../progress.js'
 import { playMusic, sfx } from '../audio.js'
 import { feedCode, findKorok, korokCount, KOROKS } from '../secrets.js'
+import { CHAPTERS } from '../story.js'
 
 export default {
   enter(root) {
@@ -38,12 +39,18 @@ export default {
       ? `Next up: Mission ${nm + 1}, ${LESSONS[nm].title}. ${LESSONS[nm].keys ? 'New keys: ' + [...LESSONS[nm].keys].join(' ').toUpperCase() + '!' : 'Let\'s go!'}`
       : 'You have cleared every mission! Go for 3 stars on all of them.'
 
+    const sDone = (p.story?.done || []).length
+    const storyTip = sDone >= CHAPTERS.length
+      ? 'You saved the galaxy! Replay any chapter of The Great Key Heist.'
+      : sDone ? `The Great Key Heist continues! Chapter ${sDone + 1} is waiting.` : 'GLITCH stole every letter in the galaxy! Help me get them back in The Great Key Heist.'
     const items = [
       { hotkey: '1', go: 'map', label: '1. STAR ACADEMY', tip: academyTip },
-      { hotkey: '2', go: 'arcade', label: '2. METEOR STORM', tip: 'Meteors are falling on the space station! Type the word on a meteor to blast it.' },
-      { hotkey: '3', go: 'speed', label: '3. WARP SPEED TEST', tip: `How fast can you type? Your best is ${p.speedBest || 0} WPM. That means words per minute.` },
-      { hotkey: '4', go: 'record', label: '4. PILOT RECORD', tip: `See your rank, your best scores, and the keys that trip you up. Korok seeds found: ${korokCount(p)}/${KOROKS.length}.` },
-      { hotkey: '5', go: 'profiles', label: '5. SWITCH PILOT', tip: 'Let someone else take the controls.' },
+      { hotkey: '2', go: 'story', label: '2. STORY MODE', tip: storyTip },
+      { hotkey: '3', go: 'arcade', label: '3. METEOR STORM', tip: 'Meteors are falling on the space station! Type the word on a meteor to blast it.' },
+      { hotkey: '4', go: 'speed', label: '4. WARP SPEED TEST', tip: `How fast can you type? Your best is ${p.speedBest || 0} WPM. That means words per minute.` },
+      { hotkey: '5', go: 'leaderboard', label: '5. LEADERBOARD', tip: `See how you stack up against your whole crew! You have ${p.xp || 0} XP.` },
+      { hotkey: '6', go: 'record', label: '6. PILOT RECORD', tip: `Your rank, best scores, tricky keys, and your ship color. Korok seeds found: ${korokCount(p)}/${KOROKS.length}.` },
+      { hotkey: '7', go: 'profiles', label: '7. SWITCH PILOT', tip: 'Let someone else take the controls.' },
     ]
     this.menu = makeMenu(root.querySelector('.menu-panel'), items, {
       onMove: (it) => this.byte.say(it.tip),
